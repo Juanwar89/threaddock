@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en" data-threaddock-sandbox="chatgpt">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThreadDock — Offline Multi-Platform Sandbox</title>
+  <link rel="stylesheet" href="sandbox.css">
+</head>
+<body>
+  <header class="sb-header">
+    <div>
+      <h1>ThreadDock Multi-Platform Sandbox</h1>
+      <p>Live offline verification of production <code>adapters.js</code> &amp; <code>markdown.js</code> against simulated ChatGPT, Gemini &amp; Claude DOM trees.</p>
+    </div>
+    <div class="sb-switcher" id="platformSwitcher">
+      <button type="button" class="sb-tab is-active" data-plat="chatgpt">ChatGPT DOM</button>
+      <button type="button" class="sb-tab" data-plat="gemini">Gemini DOM</button>
+      <button type="button" class="sb-tab" data-plat="claude">Claude DOM</button>
+      <button type="button" class="sb-run-btn" id="runAllChecksBtn">Run All 3 Suites</button>
+    </div>
+  </header>
+
+  <section class="sb-assertions" id="assertionsBar"></section>
+
+  <main class="sb-grid">
+    <section class="sb-pane">
+      <h2>Simulated AI Chat DOM (<span id="simPlatformLabel">ChatGPT</span>)</h2>
+      <div class="sb-sim-container" id="simContainer"></div>
+    </section>
+
+    <section class="sb-pane">
+      <h2>Extracted TOC Outline</h2>
+      <div class="sb-outline-box" id="outlineOutput"></div>
+    </section>
+
+    <section class="sb-pane">
+      <h2>Generated Markdown Export</h2>
+      <textarea class="sb-md-box" id="markdownOutput" readonly></textarea>
+    </section>
+  </main>
+
+  <script src="../extension/content/markdown.js"></script>
+  <script src="../extension/content/adapters.js"></script>
+  <script src="sandbox.js"></script>
+</body>
+</html>

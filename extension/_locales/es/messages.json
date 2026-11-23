@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "ThreadDock — Carpetas, Índice y Exportar IA"
+  },
+  "extShortName": {
+    "message": "ThreadDock"
+  },
+  "extDescription": {
+    "message": "Navega chats largos de ChatGPT, Gemini y Claude con índice en vivo, carpetas locales y exportación a Markdown/PDF en 1 clic."
+  },
+  "actionTitle": {
+    "message": "Abrir ThreadDock"
+  },
+  "openShortcutDesc": {
+    "message": "Abrir panel lateral de ThreadDock"
+  }
+}

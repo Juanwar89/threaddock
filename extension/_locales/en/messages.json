@@ -1,0 +1,17 @@
+{
+  "extName": {
+    "message": "ThreadDock — AI Chat Folders, TOC & Export"
+  },
+  "extShortName": {
+    "message": "ThreadDock"
+  },
+  "extDescription": {
+    "message": "Navigate long ChatGPT, Gemini & Claude threads with a live Table of Contents, local folders & 1-click Markdown/PDF export."
+  },
+  "actionTitle": {
+    "message": "Open ThreadDock"
+  },
+  "openShortcutDesc": {
+    "message": "Open ThreadDock Side Panel"
+  }
+}

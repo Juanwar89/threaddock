@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThreadDock</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="td-shell">
+    <!-- Top Header -->
+    <header class="td-header">
+      <div class="td-brand">
+        <img src="../icons/icon32.png" alt="ThreadDock" class="td-logo" width="22" height="22">
+        <span class="td-brand-name" id="brandTitle">ThreadDock</span>
+        <span class="td-platform-pill is-standby" id="platformPill">Standby</span>
+      </div>
+      <div class="td-header-actions">
+        <button type="button" class="td-icon-btn td-lang-btn" id="langToggleBtn" title="Switch language">EN</button>
+        <button type="button" class="td-icon-btn" id="refreshBtn" title="Refresh" aria-label="Refresh">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+            <polyline points="21 3 21 9 15 9" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Active Thread Bar -->
+    <section class="td-active-bar is-hidden" id="activeThreadBar">
+      <div class="td-active-meta">
+        <div class="td-active-title" id="activeTitle">Untitled Conversation</div>
+        <div class="td-active-sub" id="activeTurnsMeta">0 turns</div>
+      </div>
+      <button type="button" class="td-save-btn" id="saveActiveBtn">Save</button>
+    </section>
+
+    <!-- Collapsible Save / Edit Drawer -->
+    <section class="td-drawer is-hidden" id="saveDrawer">
+      <div class="td-drawer-header">
+        <span class="td-drawer-title" id="saveDrawerTitle">Save Current Chat</span>
+      </div>
+      <div class="td-field">
+        <label class="td-label" for="saveInputTitle" id="labelFieldTitle">Title</label>
+        <input type="text" id="saveInputTitle" class="td-input" maxlength="140">
+      </div>
+      <div class="td-field">
+        <label class="td-label" for="saveSelectFolder" id="labelFieldFolder">Folder</label>
+        <select id="saveSelectFolder" class="td-select"></select>
+      </div>
+      <div class="td-field">
+        <label class="td-label" for="saveInputNote" id="labelFieldNote">Quick note (optional)</label>
+        <input type="text" id="saveInputNote" class="td-input" maxlength="240">
+      </div>
+      <div class="td-drawer-actions">
+        <button type="button" class="td-btn td-btn-ghost" id="cancelDrawerBtn">Cancel</button>
+        <button type="button" class="td-btn td-btn-primary" id="confirmDrawerBtn">Save to Library</button>
+      </div>
+    </section>
+
+    <!-- Primary Tab Navigation -->
+    <nav class="td-tabs" role="tablist">
+      <button type="button" class="td-tab is-active" id="tabBtnOutline" data-tab="outline" role="tab" aria-selected="true">Outline</button>
+      <button type="button" class="td-tab" id="tabBtnFolders" data-tab="folders" role="tab" aria-selected="false">Folders</button>
+      <button type="button" class="td-tab" id="tabBtnExport" data-tab="export" role="tab" aria-selected="false">Export</button>
+    </nav>
+
+    <!-- Main Scrollable Content -->
+    <main class="td-main">
+      <!-- Standby State (Non-AI Tab in Outline / Export) -->
+      <section class="td-state-card is-hidden" id="standbyCard">
+        <div class="td-state-badge">ChatGPT · Gemini · Claude</div>
+        <h2 class="td-state-title" id="standbyTitle">Ready when you open an AI chat</h2>
+        <p class="td-state-desc" id="standbyDesc"></p>
+        <div class="td-platform-links">
+          <button type="button" class="td-launch-btn" data-url="https://chatgpt.com/">ChatGPT</button>
+          <button type="button" class="td-launch-btn" data-url="https://gemini.google.com/">Gemini</button>
+          <button type="button" class="td-launch-btn" data-url="https://claude.ai/">Claude</button>
+        </div>
+        <button type="button" class="td-btn td-btn-secondary td-full-btn" id="standbyFoldersBtn">Open Saved Folders</button>
+      </section>
+
+      <!-- Reconnect State (AI Tab needing attach/reload) -->
+      <section class="td-state-card is-hidden" id="reconnectCard">
+        <p class="td-state-desc" id="reconnectDesc"></p>
+        <button type="button" class="td-btn td-btn-primary td-full-btn" id="reconnectBtn">Reconnect Tab</button>
+      </section>
+
+      <!-- VIEW: OUTLINE -->
+      <section class="td-view" id="viewOutline">
+        <div class="td-controls-block">
+          <input type="search" id="outlineSearch" class="td-input" placeholder="Filter turns or headings...">
+          <div class="td-chip-row" id="outlineFilters">
+            <button type="button" class="td-chip is-active" data-filter="all" id="filterAllBtn">All</button>
+            <button type="button" class="td-chip" data-filter="starred" id="filterStarredBtn">Starred</button>
+            <button type="button" class="td-chip" data-filter="code" id="filterCodeBtn">With Code</button>
+          </div>
+          <div class="td-util-row">
+            <button type="button" class="td-mini-btn" id="toggleCollapseAllBtn">Collapse</button>
+            <div class="td-util-spacer"></div>
+            <button type="button" class="td-mini-btn" id="scrollTopBtn">Top</button>
+            <button type="button" class="td-mini-btn" id="scrollBottomBtn">Bottom</button>
+          </div>
+        </div>
+
+        <div class="td-list" id="outlineList"></div>
+      </section>
+
+      <!-- VIEW: FOLDERS -->
+      <section class="td-view is-hidden" id="viewFolders">
+        <div class="td-section-head">
+          <h2 class="td-section-title" id="foldersHeading">Folders</h2>
+          <button type="button" class="td-mini-btn td-mini-accent" id="toggleNewFolderBtn">+ Folder</button>
+        </div>
+
+        <!-- Inline New Folder Creator -->
+        <div class="td-new-folder is-hidden" id="newFolderBar">
+          <input type="text" id="newFolderName" class="td-input" maxlength="40" placeholder="Folder name...">
+          <div class="td-color-row" id="newFolderColors"></div>
+          <div class="td-drawer-actions">
+            <button type="button" class="td-btn td-btn-ghost" id="cancelNewFolderBtn">Cancel</button>
+            <button type="button" class="td-btn td-btn-primary" id="createFolderBtn">Create</button>
+          </div>
+        </div>
+
+        <!-- Folder Filter Chips -->
+        <div class="td-folder-chips" id="folderChips"></div>
+
+        <!-- Selected Folder Quick Controls (Inline Rename / Delete) -->
+        <div class="td-folder-actions is-hidden" id="selectedFolderActions">
+          <input type="text" id="renameFolderInput" class="td-input td-input-sm" maxlength="40">
+          <button type="button" class="td-mini-btn" id="saveRenameFolderBtn">Rename</button>
+          <button type="button" class="td-mini-btn td-mini-danger" id="deleteFolderBtn">Delete</button>
+        </div>
+
+        <!-- Threads Filter Controls -->
+        <div class="td-controls-block td-folders-filter">
+          <input type="search" id="foldersSearch" class="td-input" placeholder="Search saved titles or notes...">
+          <div class="td-chip-row" id="platformFilterRow">
+            <button type="button" class="td-chip is-active" data-platform="all" id="platAllBtn">All</button>
+            <button type="button" class="td-chip" data-platform="chatgpt">GPT</button>
+            <button type="button" class="td-chip" data-platform="gemini">GEM</button>
+            <button type="button" class="td-chip" data-platform="claude">CLD</button>
+          </div>
+        </div>
+
+        <!-- Saved Threads List -->
+        <div class="td-list" id="savedThreadsList"></div>
+
+        <!-- Backup Bar -->
+        <div class="td-backup-bar">
+          <span class="td-backup-title" id="backupHeading">Local Backup</span>
+          <div class="td-backup-btns">
+            <button type="button" class="td-mini-btn" id="exportBackupBtn">Export JSON</button>
+            <button type="button" class="td-mini-btn" id="importBackupBtn">Import JSON</button>
+            <input type="file" id="importBackupInput" accept=".json,application/json" class="is-hidden">
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW: EXPORT -->
+      <section class="td-view is-hidden" id="viewExport">
+        <div class="td-stats-grid">
+          <div class="td-stat-box">
+            <span class="td-stat-val" id="statTurns">0</span>
+            <span class="td-stat-lbl" id="statTurnsLabel">Turns</span>
+          </div>
+          <div class="td-stat-box">
+            <span class="td-stat-val" id="statHeadings">0</span>
+            <span class="td-stat-lbl" id="statHeadingsLabel">Headings</span>
+          </div>
+          <div class="td-stat-box">
+            <span class="td-stat-val" id="statCode">0</span>
+            <span class="td-stat-lbl" id="statCodeLabel">Code</span>
+          </div>
+          <div class="td-stat-box">
+            <span class="td-stat-val" id="statWords">0</span>
+            <span class="td-stat-lbl" id="statWordsLabel">Words</span>
+          </div>
+        </div>
+
+        <div class="td-export-panel">
+          <div class="td-scope-row">
+            <span class="td-label" id="scopeLabel">Scope</span>
+            <div class="td-segmented">
+              <button type="button" class="td-seg-btn is-active" data-scope="all" id="scopeAllBtn">All turns</button>
+              <button type="button" class="td-seg-btn" data-scope="starred" id="scopeStarredBtn">Starred only</button>
+            </div>
+          </div>
+
+          <label class="td-check-row">
+            <input type="checkbox" id="optFrontmatter" checked>
+            <span id="optFrontmatterLabel">Include YAML frontmatter (Obsidian)</span>
+          </label>
+          <label class="td-check-row">
+            <input type="checkbox" id="optUser" checked>
+            <span id="optUserLabel">Include user prompts</span>
+          </label>
+          <label class="td-check-row">
+            <input type="checkbox" id="optAssistant" checked>
+            <span id="optAssistantLabel">Include assistant replies</span>
+          </label>
+        </div>
+
+        <div class="td-preview-block">
+          <label class="td-label" for="exportPreview" id="previewLabel">Markdown Preview</label>
+          <textarea id="exportPreview" class="td-preview-area" readonly></textarea>
+        </div>
+
+        <div class="td-export-actions">
+          <button type="button" class="td-btn td-btn-primary" id="copyMarkdownBtn">Copy Markdown</button>
+          <button type="button" class="td-btn td-btn-secondary" id="downloadMdBtn">Download .md</button>
+          <button type="button" class="td-btn td-btn-secondary" id="printPdfBtn">Print / PDF</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="td-footer">
+      <span class="td-footer-note" id="footerPrivacy">100% local · Zero servers</span>
+      <a href="https://ko-fi.com/juanwar89" target="_blank" rel="noopener noreferrer" class="td-kofi-link" id="kofiLink">Support</a>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div class="td-toast is-hidden" id="toastBox" role="status" aria-live="polite"></div>
+  </div>
+
+  <script src="../shared/common.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

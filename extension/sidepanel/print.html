@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ThreadDock — Print / PDF</title>
+  <link rel="stylesheet" href="print.css">
+</head>
+<body>
+  <div class="print-toolbar no-print">
+    <div class="toolbar-brand">
+      <img src="../icons/icon32.png" alt="ThreadDock" width="20" height="20">
+      <span>ThreadDock Export</span>
+    </div>
+    <div class="toolbar-actions">
+      <button type="button" class="btn-print" id="printNowBtn">Print / Save PDF</button>
+      <button type="button" class="btn-close" id="closePrintBtn">Close</button>
+    </div>
+  </div>
+
+  <main class="print-doc" id="printRoot"></main>
+
+  <script src="../shared/common.js"></script>
+  <script src="../shared/storage.js"></script>
+  <script src="print.js"></script>
+</body>
+</html>
