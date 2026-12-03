@@ -1,4 +1,6 @@
 dist/
+promo/*.mp4
+promo/*.wav
 __pycache__/
 *.pyc
 .DS_Store

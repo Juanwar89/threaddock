@@ -65,6 +65,9 @@
 
   if (chrome.tabs && chrome.tabs.onUpdated) {
     chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+      if (tab && tab.active === false) {
+        return;
+      }
       if (changeInfo.url || changeInfo.status === "complete") {
         broadcastTabChanged(tabId, tab ? tab.windowId : undefined);
       }

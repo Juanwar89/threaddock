@@ -7,6 +7,7 @@
   const state = {
     lang: "en",
     activeTab: "outline",
+    windowId: null,
     activeTabId: null,
     activeTabUrl: "",
     platform: null,
@@ -29,7 +30,11 @@
     drawerMode: null, // "current" | "edit"
     drawerThreadId: null,
     exportMarkdown: "",
-    toastTimer: null
+    toastTimer: null,
+    pointerDownInOutline: false,
+    pointerReleaseTimer: null,
+    pendingOutlineRender: false,
+    refreshSeq: 0
   };
 
   function byId(id) {
@@ -327,19 +332,116 @@
     }
   }
 
-  async function refreshActiveTab() {
+  function resetOutlineStateOnThreadChange(prevUrl, nextUrl) {
+    const prevNorm = Common.normalizeThreadUrl(prevUrl || "");
+    const nextNorm = Common.normalizeThreadUrl(nextUrl || "");
+    if (prevNorm && nextNorm && prevNorm !== nextNorm) {
+      state.activeTurnKey = null;
+      state.collapsedTurns.clear();
+    }
+  }
+
+  async function resolveCurrentActiveTab() {
     const tabs = await chrome.tabs.query({ active: true, currentWindow: true });
     const tab = tabs && tabs[0];
+    if (tab && typeof tab.windowId === "number") {
+      state.windowId = tab.windowId;
+    }
+    return tab || null;
+  }
+
+  async function jumpToOutlineTarget(turn, heading) {
+    if (!turn) return;
+    let tabId = state.activeTabId;
+    if (typeof tabId !== "number") {
+      const tab = await resolveCurrentActiveTab();
+      if (!tab || typeof tab.id !== "number") return;
+      tabId = tab.id;
+      state.activeTabId = tabId;
+    }
+
+    const msgPayload = {
+      type: "TD_SCROLL_TO",
+      turnKey: turn.key,
+      stableId: turn.stableId || "",
+      promptSig: turn.promptSig || "",
+      promptPreview: turn.promptPreview || "",
+      headingIndex: heading ? heading.headingIndex : undefined,
+      headingText: heading ? heading.text : undefined
+    };
+
+    let res = await sendTabMessage(tabId, msgPayload);
+
+    // Auto-heal if active tab changed or content script detached
+    if (!res) {
+      const freshTab = await resolveCurrentActiveTab();
+      if (freshTab && typeof freshTab.id === "number") {
+        tabId = freshTab.id;
+        state.activeTabId = tabId;
+        res = await sendTabMessage(tabId, msgPayload);
+      }
+      if (!res) {
+        const injected = await ensureContentScript(tabId);
+        if (injected) {
+          await new Promise((r) => setTimeout(r, 150));
+          res = await sendTabMessage(tabId, msgPayload);
+        }
+      }
+    }
+
+    if (res && res.ok) {
+      state.activeTurnKey = res.resolvedTurnKey || turn.key;
+      updateActiveTurnClass();
+      return;
+    }
+
+    // Outline was stale (e.g. SPA navigated to another chat); refresh cleanly
+    await refreshActiveTab();
+    if (state.outline && Array.isArray(state.outline.turns)) {
+      const rematched = state.outline.turns.find(
+        (t) =>
+          (turn.stableId && t.stableId === turn.stableId) ||
+          (turn.promptSig && t.promptSig === turn.promptSig)
+      );
+      if (rematched && typeof state.activeTabId === "number") {
+        const retryRes = await sendTabMessage(state.activeTabId, {
+          type: "TD_SCROLL_TO",
+          turnKey: rematched.key,
+          stableId: rematched.stableId || "",
+          promptSig: rematched.promptSig || "",
+          promptPreview: rematched.promptPreview || "",
+          headingIndex: heading ? heading.headingIndex : undefined,
+          headingText: heading ? heading.text : undefined
+        });
+        if (retryRes && retryRes.ok) {
+          state.activeTurnKey = retryRes.resolvedTurnKey || rematched.key;
+          updateActiveTurnClass();
+        }
+      }
+    }
+  }
+
+  async function refreshActiveTab() {
+    state.refreshSeq += 1;
+    const mySeq = state.refreshSeq;
+
+    const tab = await resolveCurrentActiveTab();
+    if (mySeq !== state.refreshSeq) return;
+
+    const prevUrl = (state.outline && state.outline.url) || state.activeTabUrl;
     state.activeTabId = tab ? tab.id : null;
     state.activeTabUrl = tab && tab.url ? tab.url : "";
     state.platform = state.activeTabUrl
       ? Common.detectPlatformFromUrl(state.activeTabUrl)
       : null;
 
+    resetOutlineStateOnThreadChange(prevUrl, state.activeTabUrl);
+
     if (!state.platform || typeof state.activeTabId !== "number") {
       state.outline = null;
       state.connectionError = false;
       await syncSavedAndStars();
+      if (mySeq !== state.refreshSeq) return;
       renderAll();
       return;
     }
@@ -347,29 +449,50 @@
     let res = await sendTabMessage(state.activeTabId, {
       type: "TD_GET_OUTLINE"
     });
+    if (mySeq !== state.refreshSeq) return;
+
     if (!res) {
       const injected = await ensureContentScript(state.activeTabId);
+      if (mySeq !== state.refreshSeq) return;
       if (injected) {
         await new Promise((r) => setTimeout(r, 180));
+        if (mySeq !== state.refreshSeq) return;
         res = await sendTabMessage(state.activeTabId, {
           type: "TD_GET_OUTLINE"
         });
+        if (mySeq !== state.refreshSeq) return;
       }
     }
 
     if (res && res.ok && res.data) {
+      resetOutlineStateOnThreadChange(prevUrl, res.data.url);
       state.outline = res.data;
+      state.activeTabUrl = res.data.url || state.activeTabUrl;
       state.connectionError = false;
+      if (state.allCollapsed && Array.isArray(res.data.turns)) {
+        state.collapsedTurns.clear();
+        res.data.turns.forEach((t) => state.collapsedTurns.add(t.key));
+      }
     } else {
       state.outline = null;
       state.connectionError = true;
     }
 
     await syncSavedAndStars();
+    if (mySeq !== state.refreshSeq) return;
     renderAll();
     if (state.activeTab === "export" && state.outline) {
       refreshExportPreview();
     }
+  }
+
+  function safeRequestOutlineRender() {
+    if (state.pointerDownInOutline) {
+      state.pendingOutlineRender = true;
+      return;
+    }
+    state.pendingOutlineRender = false;
+    renderOutlineView();
   }
 
   function renderOutlineView() {
@@ -451,14 +574,7 @@
           className: "turn-jump-btn",
           title: tr("jumpPrompt", { num: turn.index }),
           onClick: () => {
-            if (typeof state.activeTabId === "number") {
-              sendTabMessage(state.activeTabId, {
-                type: "TD_SCROLL_TO",
-                turnKey: turn.key
-              });
-              state.activeTurnKey = turn.key;
-              updateActiveTurnClass();
-            }
+            jumpToOutlineTarget(turn, null);
           }
         },
         [
@@ -509,6 +625,8 @@
             const res = await sendTabMessage(state.activeTabId, {
               type: "TD_COPY_TURN",
               turnKey: turn.key,
+              stableId: turn.stableId || "",
+              promptSig: turn.promptSig || "",
               includeUser: true,
               includeAssistant: true,
               labels: getExportLabels()
@@ -536,15 +654,7 @@
             textContent: (h.level >= 3 ? "· " : "• ") + h.text,
             title: h.text,
             onClick: () => {
-              if (typeof state.activeTabId === "number") {
-                sendTabMessage(state.activeTabId, {
-                  type: "TD_SCROLL_TO",
-                  turnKey: turn.key,
-                  headingIndex: h.headingIndex
-                });
-                state.activeTurnKey = turn.key;
-                updateActiveTurnClass();
-              }
+              jumpToOutlineTarget(turn, h);
             }
           })
         );
@@ -1051,23 +1161,75 @@
       renderOutlineView();
     });
 
-    byId("scrollTopBtn").addEventListener("click", () => {
+    byId("scrollTopBtn").addEventListener("click", async () => {
+      if (typeof state.activeTabId !== "number") {
+        await resolveCurrentActiveTab();
+      }
       if (typeof state.activeTabId === "number") {
-        sendTabMessage(state.activeTabId, {
+        const res = await sendTabMessage(state.activeTabId, {
           type: "TD_SCROLL_EDGE",
           edge: "top"
         });
+        if (!res) {
+          await refreshActiveTab();
+          if (typeof state.activeTabId === "number") {
+            await sendTabMessage(state.activeTabId, {
+              type: "TD_SCROLL_EDGE",
+              edge: "top"
+            });
+          }
+        }
       }
     });
 
-    byId("scrollBottomBtn").addEventListener("click", () => {
+    byId("scrollBottomBtn").addEventListener("click", async () => {
+      if (typeof state.activeTabId !== "number") {
+        await resolveCurrentActiveTab();
+      }
       if (typeof state.activeTabId === "number") {
-        sendTabMessage(state.activeTabId, {
+        const res = await sendTabMessage(state.activeTabId, {
           type: "TD_SCROLL_EDGE",
           edge: "bottom"
         });
+        if (!res) {
+          await refreshActiveTab();
+          if (typeof state.activeTabId === "number") {
+            await sendTabMessage(state.activeTabId, {
+              type: "TD_SCROLL_EDGE",
+              edge: "bottom"
+            });
+          }
+        }
       }
     });
+
+    const releaseOutlinePointerGuard = () => {
+      if (state.pointerReleaseTimer) {
+        clearTimeout(state.pointerReleaseTimer);
+        state.pointerReleaseTimer = null;
+      }
+      setTimeout(() => {
+        state.pointerDownInOutline = false;
+        if (state.pendingOutlineRender) {
+          state.pendingOutlineRender = false;
+          renderOutlineView();
+        }
+      }, 30);
+    };
+
+    byId("outlineList").addEventListener("pointerdown", () => {
+      state.pointerDownInOutline = true;
+      if (state.pointerReleaseTimer) clearTimeout(state.pointerReleaseTimer);
+      state.pointerReleaseTimer = setTimeout(() => {
+        state.pointerDownInOutline = false;
+        if (state.pendingOutlineRender) {
+          state.pendingOutlineRender = false;
+          renderOutlineView();
+        }
+      }, 700);
+    });
+    document.addEventListener("pointerup", releaseOutlinePointerGuard);
+    document.addEventListener("pointercancel", releaseOutlinePointerGuard);
 
     // Folder controls
     byId("toggleNewFolderBtn").addEventListener("click", () => {
@@ -1262,6 +1424,13 @@
       if (!message || !message.type) return;
 
       if (message.type === "TD_TAB_CHANGED") {
+        if (
+          typeof message.windowId === "number" &&
+          typeof state.windowId === "number" &&
+          message.windowId !== state.windowId
+        ) {
+          return;
+        }
         refreshActiveTab();
         return;
       }
@@ -1277,14 +1446,20 @@
         ) {
           return;
         }
+        const prevUrl = (state.outline && state.outline.url) || state.activeTabUrl;
+        resetOutlineStateOnThreadChange(prevUrl, message.payload.url);
         state.platform = message.payload.platform || state.platform;
         state.activeTabUrl = message.payload.url || state.activeTabUrl;
         state.outline = message.payload;
         state.connectionError = false;
+        if (state.allCollapsed && Array.isArray(message.payload.turns)) {
+          state.collapsedTurns.clear();
+          message.payload.turns.forEach((t) => state.collapsedTurns.add(t.key));
+        }
         syncSavedAndStars().then(() => {
           renderHeaderAndActiveBar();
           updateVisibility();
-          renderOutlineView();
+          safeRequestOutlineRender();
           if (state.activeTab === "export") {
             refreshExportPreview();
           }

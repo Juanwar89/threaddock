@@ -136,18 +136,95 @@
     return singleLine.slice(0, 105).trimEnd() + "...";
   }
 
-  function isOutsideChrome(el) {
-    let cur = el;
-    while (cur) {
-      if (cur.nodeType === 1) {
-        const tag = cur.tagName;
-        if (tag === "NAV" || tag === "ASIDE") {
-          return false;
-        }
-      }
-      cur = cur.parentNode || cur.host || null;
+  function isNodeSelfHidden(cur, win) {
+    if (!cur || cur.nodeType !== 1) return false;
+    const tag = cur.tagName;
+    if (tag === "NAV" || tag === "ASIDE" || tag === "TEMPLATE") {
+      return true;
     }
-    return true;
+    if (cur.hidden === true) return true;
+    if (cur.hasAttribute) {
+      if (cur.hasAttribute("hidden") || cur.hasAttribute("inert")) {
+        return true;
+      }
+      if (cur.getAttribute("aria-hidden") === "true") {
+        return true;
+      }
+    }
+    if (cur.style) {
+      if (
+        cur.style.display === "none" ||
+        cur.style.visibility === "hidden" ||
+        cur.style.visibility === "collapse" ||
+        cur.style.contentVisibility === "hidden"
+      ) {
+        return true;
+      }
+    }
+    const view =
+      win ||
+      (cur.ownerDocument && cur.ownerDocument.defaultView) ||
+      global;
+    if (view && typeof view.getComputedStyle === "function") {
+      try {
+        const cs = view.getComputedStyle(cur);
+        if (
+          cs &&
+          (cs.display === "none" ||
+            cs.visibility === "hidden" ||
+            cs.visibility === "collapse" ||
+            cs.contentVisibility === "hidden")
+        ) {
+          return true;
+        }
+      } catch (_err) {
+        // Ignore detached or synthetic test nodes safely
+      }
+    }
+    return false;
+  }
+
+  function isElementVisibleInActiveView(el, win, visCache) {
+    if (!el || el.nodeType !== 1) return false;
+    const chain = [];
+    let cur = el;
+    let visible = true;
+
+    while (cur && cur.nodeType === 1) {
+      if (visCache && visCache.has(cur)) {
+        visible = visCache.get(cur);
+        break;
+      }
+      chain.push(cur);
+      if (isNodeSelfHidden(cur, win)) {
+        visible = false;
+        break;
+      }
+      const next = cur.parentNode || cur.host || null;
+      if (next && next.nodeType === 11 && next.host) {
+        cur = next.host;
+      } else if (next && next.nodeType === 1) {
+        cur = next;
+      } else {
+        break;
+      }
+    }
+
+    if (visCache) {
+      if (visible) {
+        for (let i = 0; i < chain.length; i += 1) {
+          visCache.set(chain[i], true);
+        }
+      } else if (chain.length > 0) {
+        visCache.set(chain[chain.length - 1], false);
+        visCache.set(el, false);
+      }
+    }
+    return visible;
+  }
+
+  function isOutsideChrome(el, win, visCache) {
+    return isElementVisibleInActiveView(el, win, visCache);
   }
 
   function getRootHostChain(node) {
@@ -270,7 +347,7 @@
     return "";
   }
 
-  function collectHeadings(rootEl, excludedSelector) {
+  function collectHeadings(rootEl, excludedSelector, win, visCache) {
     if (!rootEl || typeof rootEl.querySelectorAll !== "function") {
       return [];
     }
@@ -284,6 +361,9 @@
         (hEl.classList && hEl.classList.contains("sr-only")) ||
         hEl.closest(".sr-only, [aria-hidden='true'], pre, code-block")
       ) {
+        return;
+      }
+      if (!isElementVisibleInActiveView(hEl, win, visCache)) {
         return;
       }
       if (excludedSelector && hEl.closest(excludedSelector)) {
@@ -312,6 +392,9 @@
         ) {
           return;
         }
+        if (!isElementVisibleInActiveView(pEl, win, visCache)) {
+          return;
+        }
         if (excludedSelector && pEl.closest(excludedSelector)) {
           return;
         }
@@ -336,7 +419,7 @@
     return items;
   }
 
-  function pushChatGptRoleMessage(messages, role, containerEl, rootNode, junk) {
+  function pushChatGptRoleMessage(messages, role, containerEl, rootNode, junk, win, visCache) {
     const stableId =
       extractStableIdFromEl(containerEl) || extractStableIdFromEl(rootNode);
     if (role === "user") {
@@ -351,6 +434,7 @@
         messages.push({
           role: "user",
           el: containerEl,
+          contentEl: contentEl,
           stableId: stableId,
           text: text
         });
@@ -372,7 +456,7 @@
       }
       const cleanClone = cloneAndStripJunk(contentEl, junk);
       const markdown = Md.nodeToMarkdown(cleanClone);
-      const headings = collectHeadings(contentEl);
+      const headings = collectHeadings(contentEl, null, win, visCache);
       const codeBlockCount = Md.countCodeBlocks(cleanClone);
       const plainText = cleanClone.textContent || markdown;
       if (markdown || headings.length > 0) {
@@ -461,7 +545,7 @@
     return indexSoFar % 2 === 0 ? "user" : "assistant";
   }
 
-  function extractChatGptMessages(doc) {
+  function extractChatGptMessages(doc, win, visCache) {
     const junk = [
       "button",
       "svg",
@@ -494,7 +578,7 @@
     const seen = new Set();
 
     queryAllDeep(doc, primarySelector)
-      .filter(isOutsideChrome)
+      .filter((node) => isOutsideChrome(node, win, visCache))
       .forEach((node) => {
         if (!seen.has(node)) {
           seen.add(node);
@@ -504,7 +588,7 @@
 
     queryAllDeep(doc, "[data-chatgpt-agent-turn-start]").forEach((marker) => {
       const parent = marker.parentElement;
-      if (parent && isOutsideChrome(parent) && !seen.has(parent)) {
+      if (parent && isOutsideChrome(parent, win, visCache) && !seen.has(parent)) {
         seen.add(parent);
         merged.push(parent);
       }
@@ -515,7 +599,7 @@
         doc,
         "[data-content-search-unit-key], main article, main section[data-turn-id], [data-turn-id]"
       )
-        .filter(isOutsideChrome)
+        .filter((node) => isOutsideChrome(node, win, visCache))
         .forEach((node) => {
           if (!seen.has(node)) {
             seen.add(node);
@@ -531,7 +615,7 @@
 
     containers.forEach((container) => {
       if (isUserBubbleNode(container)) {
-        pushChatGptRoleMessage(messages, "user", container, container, junk);
+        pushChatGptRoleMessage(messages, "user", container, container, junk, win, visCache);
         return;
       }
       if (isAgentTurnContainer(container)) {
@@ -540,7 +624,9 @@
           "assistant",
           container,
           container,
-          junk
+          junk,
+          win,
+          visCache
         );
         return;
       }
@@ -555,13 +641,17 @@
       ) {
         msgNodes = [container];
       } else {
-        msgNodes = filterOutNested(queryAllDeep(container, explicitSelector));
+        msgNodes = filterOutNested(
+          queryAllDeep(container, explicitSelector).filter((n) =>
+            isOutsideChrome(n, win, visCache)
+          )
+        );
       }
 
       if (msgNodes.length > 0) {
         msgNodes.forEach((msgNode) => {
           if (isUserBubbleNode(msgNode)) {
-            pushChatGptRoleMessage(messages, "user", container, msgNode, junk);
+            pushChatGptRoleMessage(messages, "user", container, msgNode, junk, win, visCache);
             return;
           }
           const explicitRole = msgNode.getAttribute
@@ -569,7 +659,7 @@
             : null;
           const role =
             explicitRole || (isDilAssistantNode(msgNode) ? "assistant" : "user");
-          pushChatGptRoleMessage(messages, role, container, msgNode, junk);
+          pushChatGptRoleMessage(messages, role, container, msgNode, junk, win, visCache);
         });
       } else {
         const inferredRole = inferChatGptRole(container, messages.length);
@@ -578,7 +668,9 @@
           inferredRole,
           container,
           container,
-          junk
+          junk,
+          win,
+          visCache
         );
       }
     });
@@ -586,7 +678,7 @@
     return messages;
   }
 
-  function extractGeminiMessages(doc) {
+  function extractGeminiMessages(doc, win, visCache) {
     const junk = [
       "model-thoughts",
       ".thoughts-container",
@@ -601,19 +693,23 @@
     ];
 
     let nodes = filterOutNested(
-      queryAllDeep(doc, "user-query, model-response")
+      queryAllDeep(doc, "user-query, model-response").filter((n) =>
+        isOutsideChrome(n, win, visCache)
+      )
     );
     if (nodes.length === 0) {
       nodes = filterOutNested(
         queryAllDeep(
           doc,
           '[data-test-id="user-query"], [data-test-id="model-response"]'
-        )
+        ).filter((n) => isOutsideChrome(n, win, visCache))
       );
     }
     if (nodes.length === 0) {
       nodes = filterOutNested(
-        queryAllDeep(doc, ".query-content, .response-content")
+        queryAllDeep(doc, ".query-content, .response-content").filter((n) =>
+          isOutsideChrome(n, win, visCache)
+        )
       );
     }
 
@@ -638,6 +734,7 @@
           messages.push({
             role: "user",
             el: node,
+            contentEl: contentEl,
             text: text
           });
         }
@@ -650,7 +747,9 @@
         const markdown = Md.nodeToMarkdown(cleanClone);
         const headings = collectHeadings(
           contentEl,
-          "model-thoughts, .thoughts-container"
+          "model-thoughts, .thoughts-container",
+          win,
+          visCache
         );
         const codeBlockCount = Md.countCodeBlocks(cleanClone);
         const plainText = cleanClone.textContent || markdown;
@@ -671,7 +770,7 @@
     return messages;
   }
 
-  function extractClaudeMessages(doc) {
+  function extractClaudeMessages(doc, win, visCache) {
     const junk = [
       "button",
       "svg",
@@ -693,7 +792,9 @@
       "[data-is-streaming]"
     ].join(", ");
 
-    const nodes = filterOutNested(queryAllDeep(doc, selector));
+    const nodes = filterOutNested(
+      queryAllDeep(doc, selector).filter((n) => isOutsideChrome(n, win, visCache))
+    );
     const messages = [];
 
     nodes.forEach((node) => {
@@ -708,6 +809,7 @@
           messages.push({
             role: "user",
             el: node,
+            contentEl: node,
             text: text
           });
         }
@@ -718,7 +820,7 @@
           ) || node;
         const cleanClone = cloneAndStripJunk(contentEl, junk);
         const markdown = Md.nodeToMarkdown(cleanClone);
-        const headings = collectHeadings(contentEl);
+        const headings = collectHeadings(contentEl, null, win, visCache);
         const codeBlockCount = Md.countCodeBlocks(cleanClone);
         const plainText = cleanClone.textContent || markdown;
         if (markdown || headings.length > 0) {
@@ -777,6 +879,7 @@
         turnEl: turnEl,
         userEl: promptText ? turnEl : null,
         assistantEl: null,
+        assistantContainerEl: null,
         headingEls: []
       };
       turns.push(current);
@@ -785,7 +888,12 @@
 
     messages.forEach((msg) => {
       if (msg.role === "user") {
-        pushTurn(msg.text, msg.el, msg.stableId || extractStableIdFromEl(msg.el));
+        const uTurn = pushTurn(
+          msg.text,
+          msg.el,
+          msg.stableId || extractStableIdFromEl(msg.el)
+        );
+        uTurn.userEl = msg.contentEl || msg.el;
       } else if (msg.role === "assistant") {
         if (!current) {
           pushTurn("", msg.el, msg.stableId || extractStableIdFromEl(msg.el));
@@ -793,7 +901,8 @@
         if (!current.stableId && msg.stableId) {
           current.stableId = msg.stableId;
         }
-        current.assistantEl = current.assistantEl || msg.el;
+        current.assistantContainerEl = current.assistantContainerEl || msg.el;
+        current.assistantEl = current.assistantEl || msg.contentEl || msg.el;
         current.assistantMarkdown = current.assistantMarkdown
           ? current.assistantMarkdown + "\n\n" + msg.markdown
           : msg.markdown;
@@ -821,14 +930,22 @@
       }
     });
 
+    const seenStableCounts = new Map();
     turns.forEach((turn) => {
       turn.promptSig = normalizeTextSig(turn.promptText);
       turn.assistantSig = normalizeTextSig(turn.assistantMarkdown);
-      if (!turn.stableId) {
+      let baseId = turn.stableId;
+      if (!baseId) {
         const sigBase = turn.promptSig || turn.assistantSig;
         if (sigBase) {
-          turn.stableId = "sig:" + sigBase;
+          baseId = "sig:" + sigBase;
         }
+      }
+      if (baseId) {
+        const prevCount = seenStableCounts.get(baseId) || 0;
+        const nextCount = prevCount + 1;
+        seenStableCounts.set(baseId, nextCount);
+        turn.stableId = nextCount > 1 ? baseId + "#" + nextCount : baseId;
       }
     });
 
@@ -871,12 +988,23 @@
       String(serializable.turns.length)
     ];
     serializable.turns.forEach((t) => {
+      const hSig = (t.assistantHeadings || [])
+        .map((h) => h.text.slice(0, 16))
+        .join(",");
       parts.push(
         t.key +
+          ":" +
+          (t.stableId || "") +
+          ":" +
+          (t.promptSig || "").slice(0, 24) +
+          ":" +
+          (t.assistantSig || "").slice(0, 24) +
           ":" +
           t.promptPreview.length +
           ":" +
           t.assistantHeadings.length +
+          ":" +
+          hSig +
           ":" +
           t.codeBlockCount +
           ":" +
@@ -894,13 +1022,17 @@
       return null;
     }
 
+    const win =
+      (targetDoc && targetDoc.defaultView) || global;
+    const visCache = new Map();
+
     let messages = [];
     if (platform === "chatgpt") {
-      messages = extractChatGptMessages(targetDoc);
+      messages = extractChatGptMessages(targetDoc, win, visCache);
     } else if (platform === "gemini") {
-      messages = extractGeminiMessages(targetDoc);
+      messages = extractGeminiMessages(targetDoc, win, visCache);
     } else if (platform === "claude") {
-      messages = extractClaudeMessages(targetDoc);
+      messages = extractClaudeMessages(targetDoc, win, visCache);
     }
 
     const rawTurns = groupMessagesIntoTurns(messages);
@@ -927,6 +1059,7 @@
         turnEl: turn.turnEl,
         userEl: turn.userEl,
         assistantEl: turn.assistantEl,
+        assistantContainerEl: turn.assistantContainerEl,
         headingEls: turn.headingEls
       });
 
@@ -970,6 +1103,8 @@
     detectPlatform,
     extractOutline,
     computeFingerprint,
-    filterOutNested
+    filterOutNested,
+    isElementVisibleInActiveView,
+    collectHeadings
   };
 })(globalThis);
