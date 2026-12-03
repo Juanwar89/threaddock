@@ -6,7 +6,7 @@
 - **Horizontal 16:9 (Inglés — Chrome Web Store / YouTube / Reddit / X / LinkedIn):**
   `threaddock/promo/ThreadDock_Promo_Store_YouTube_EN_16x9.mp4` (`1920x1080`, 28 s, 30 fps, H.264/AAC)
 
-*(Recuerda reemplazar `[LINK CHROME WEB STORE]` por la URL real de tu extensión publicada antes de publicar.)*
+*(Enlaces listos con tu ID real de Chrome Web Store `ijadecjdcmebdbnaibehngkkmonmhfag` + etiquetas UTM para que el gráfico "Vistas por campaña" del panel te mida cada red automáticamente.)*
 
 ---
 
@@ -22,7 +22,7 @@
 > - 100% local en tu navegador: cero servidores, cero rastreo, cero suscripciones
 >
 > Búscala gratis en Chrome Web Store como **ThreadDock** (o enlace en bio):
-> `[LINK CHROME WEB STORE]`
+> https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag?utm_source=short_video&utm_medium=social&utm_campaign=launch_v101
 >
 > #ChatGPT #Gemini #Claude #Productividad #Programacion #IA #Obsidian #ChromeExtensions #DevTools
 
@@ -39,7 +39,7 @@
 > - 1-click clean Obsidian Markdown (YAML + GFM tables) & print-ready PDF export
 > - Free forever, EN/ES bilingual, zero telemetry
 >
-> Install free on Chrome Web Store: `[LINK CHROME WEB STORE]`
+> Install free on Chrome Web Store: https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag?utm_source=x_linkedin&utm_medium=social&utm_campaign=launch_v101
 > Open source on GitHub: https://github.com/Juanwar89/threaddock
 
 ---
@@ -59,7 +59,7 @@
 > - **Clean Obsidian Markdown & PDF Export:** Strips UI copy buttons/thinking drawers while preserving code languages, GFM tables, and math.
 > - **Privacy-first:** Zero backend servers, zero analytics, zero `<all_urls>` permission — everything lives in `chrome.storage.local`.
 >
-> Free on the Chrome Web Store: `[LINK CHROME WEB STORE]`  
+> Free on the Chrome Web Store: https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag?utm_source=reddit&utm_medium=post&utm_campaign=launch_v101  
 > Source code (MIT): https://github.com/Juanwar89/threaddock  
 > Would love honest feedback from heavy AI users!
 
@@ -67,3 +67,47 @@
 
 ## 5. Subida a Chrome Web Store (`Store Listing -> YouTube URL`)
 Chrome Web Store no permite subir `.mp4` directo como galería: sube `ThreadDock_Promo_Store_YouTube_EN_16x9.mp4` a YouTube (puede ser Público u Oculto/No listado) y pega la URL en **Developer Dashboard -> Store Listing -> Promo video**.
+
+---
+
+## 6. Anuncio de Actualización `v1.0.1` (Publicar apenas Google la marque como "Publicado")
+
+### A) Bloque para el final de la descripción en Chrome Web Store ("What's New / Novedades")
+**EN:**
+> **What's New in v1.0.1:**
+> - **Instant, rock-solid TOC jumps:** Upgraded 2-stage scroll engine lands cleanly below sticky headers even on 10,000+ px conversations and rapid consecutive clicks.
+> - **ChatGPT SPA Chat-Switch Isolation:** Ignores hidden cached threads (`display: none` / React Activity) so switching chats never mixes headings from previous conversations.
+> - **Auto-reconnect & React re-render recovery:** Seamlessly tracks live headings after streaming or markdown re-renders.
+
+**ES:**
+> **Novedades en v1.0.1:**
+> - **Saltos instantáneos en el Índice (TOC):** Nuevo motor de desplazamiento en 2 etapas que nunca se congela en chats largos ni al hacer varios clics seguidos.
+> - **Aislamiento limpio al cambiar de chat en ChatGPT:** Filtra conversaciones anteriores ocultas en caché para mostrar únicamente el índice del chat activo.
+> - **Auto-reconexión inteligente:** Recupera referencias automáticamente tras el streaming o re-renderizado de bloques Markdown.
+
+### B) Post corto "Build in Public" — Español (LinkedIn / X / Threads)
+> Acabo de enviar **ThreadDock v1.0.1** para Chrome.
+>
+> Detectamos un caso real en la nueva interfaz de ChatGPT: al cambiar de conversación, React mantiene el chat anterior oculto en el DOM (`display: none`) y en hilos muy largos el `smooth scroll` de Chrome podía trabarse al saltar rápido entre varios subtítulos.
+>
+> Qué trae la `v1.0.1`:
+> - Aislamiento estricto del chat activo al cambiar de hilo sin recargar
+> - Nuevo motor de salto en 2 etapas para conversaciones de +10.000 px
+> - Batería de pruebas automatizadas E2E sobre Chrome Headless
+> - 100% gratis, local y sin servidores (ChatGPT, Gemini y Claude)
+>
+> Chrome Web Store: https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag?utm_source=social_es&utm_medium=update_post&utm_campaign=v101_update
+> Release y código: https://github.com/Juanwar89/threaddock/releases/tag/v1.0.1
+
+### C) Post corto "Build in Public" — Inglés (X / Reddit / LinkedIn)
+> Just shipped **ThreadDock v1.0.1** (free Chrome Side Panel TOC, Folders & Markdown/PDF export for ChatGPT, Gemini & Claude).
+>
+> Caught a subtle production bug in ChatGPT's React `<Activity>` router: switching chats keeps previous threads mounted in the DOM under `display: none`, and rapid back-to-back TOC clicks over 10,000+ px could stall Chromium's smooth scroll.
+>
+> Fixed in `v1.0.1`:
+> - Strict active-thread visibility & SPA `WeakMap` isolation on chat switches
+> - Deterministic 2-stage TOC scroll engine + React re-render heading recovery
+> - Full Headless Chromium E2E stress test suite
+>
+> Chrome Web Store: https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag?utm_source=social_en&utm_medium=update_post&utm_campaign=v101_update
+> Release notes: https://github.com/Juanwar89/threaddock/releases/tag/v1.0.1
