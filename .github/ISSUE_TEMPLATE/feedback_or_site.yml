@@ -1,0 +1,12 @@
+name: Site Adapter Issue or Feature Request
+description: Report a DOM selector change on ChatGPT, Gemini, or Claude, or suggest a feature
+title: "[ThreadDock] "
+labels: ["triage"]
+body:
+  - type: textarea
+    id: details
+    attributes:
+      label: Platform & Details
+      description: Mention ChatGPT, Gemini, or Claude and describe what broke or what would help.
+    validations:
+      required: true
