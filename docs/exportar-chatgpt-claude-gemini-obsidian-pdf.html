@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="79R-HK0JteV3Uq7Zjup6ZbTaFUmhCIuaeZkP0Yfn9No">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; img-src 'self' https://juanwar89.goatcounter.com data:; connect-src 'self' https://juanwar89.goatcounter.com; object-src 'none'; base-uri 'self';">
+  <title>Cómo exportar chats de ChatGPT, Claude y Gemini a Obsidian Markdown y PDF sin dañar código ni LaTeX</title>
+  <meta name="description" content="Guía práctica para guardar conversaciones completas o solo respuestas marcadas de ChatGPT, Claude y Google Gemini en Obsidian (.md con YAML, tablas y LaTeX) o PDF limpio 100% local en Chrome.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://juanwar89.github.io/threaddock/exportar-chatgpt-claude-gemini-obsidian-pdf.html">
+  <link rel="alternate" hreflang="es" href="https://juanwar89.github.io/threaddock/exportar-chatgpt-claude-gemini-obsidian-pdf.html">
+  <link rel="alternate" hreflang="en" href="https://juanwar89.github.io/threaddock/export-chatgpt-claude-gemini-to-obsidian.html">
+  <link rel="icon" type="image/png" href="assets/icon128.png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="assets/icon128.png" alt="Logo de ThreadDock" width="28" height="28">
+        <span>ThreadDock</span>
+        <span class="pill">Guía Obsidian &amp; PDF (ES)</span>
+      </a>
+      <nav class="nav" aria-label="Navegación principal">
+        <a href="./">Inicio</a>
+        <a href="./export-chatgpt-claude-gemini-to-obsidian.html">English Guide</a>
+        <a href="https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag" target="_blank" rel="noopener noreferrer">Instalar en Chrome</a>
+        <a href="https://github.com/Juanwar89/threaddock" target="_blank" rel="noopener noreferrer">★ GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="hero">
+      <span class="kicker">100% Local en Chrome · Sin Cuentas en la Nube · ChatGPT, Claude y Gemini</span>
+      <h1>Cómo exportar conversaciones de ChatGPT, Claude y Gemini a Obsidian Markdown y PDF limpio</h1>
+      <p class="lead">
+        Copiar y pegar manualmente un hilo de 40 turnos hacia Obsidian o Word casi siempre rompe las tablas Markdown, elimina el lenguaje de los bloques de código (<code>sql</code>, <code>python</code>, <code>ts</code>), duplica fórmulas LaTeX/KaTeX como texto ilegible y arrastra 25 pruebas fallidas que nunca quisiste archivar. Con <strong>ThreadDock</strong> exportas notas <code>.md</code> o documentos <code>.pdf</code> estructurados directamente desde el Side Panel nativo de Chrome.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag" target="_blank" rel="noopener noreferrer">1. Instalar ThreadDock Gratis (Chrome Web Store)</a>
+        <a class="btn" href="./">Ver demo interactiva</a>
+      </div>
+    </article>
+
+    <section class="panel">
+      <h2>Qué falla al copiar y pegar (y qué resuelve el Side Panel local)</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Problema real al archivar chats</th>
+              <th>Copiar y pegar / Imprimir página</th>
+              <th>ThreadDock (Chrome MV3 Side Panel)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Hilos largos con ruido</strong></td>
+              <td><span class="bad">Exporta 30 errores intermedios</span></td>
+              <td><span class="win">Marca con ★ solo los turnos válidos</span></td>
+            </tr>
+            <tr>
+              <td><strong>Fórmulas LaTeX / KaTeX</strong></td>
+              <td><span class="bad">Se pegan duplicadas o rotas</span></td>
+              <td><span class="win">Preserva bloques <code>$...$</code> y <code>$$...$$</code></span></td>
+            </tr>
+            <tr>
+              <td><strong>Código y tablas GFM</strong></td>
+              <td><span class="bad">Pierde sintaxis o rompe columnas</span></td>
+              <td><span class="win">Bloques cercados con lenguaje + tablas GFM</span></td>
+            </tr>
+            <tr>
+              <td><strong>Carpetas entre 3 IAs</strong></td>
+              <td><span class="bad">ChatGPT, Claude y Gemini separados</span></td>
+              <td><span class="win">1 carpeta local para los tres modelos</span></td>
+            </tr>
+            <tr>
+              <td><strong>Privacidad de datos</strong></td>
+              <td><span class="bad">Extensiones SaaS suben tu historial</span></td>
+              <td><span class="win">Todo queda en <code>chrome.storage.local</code></span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2>Paso 1 — Marca con ★ solo las respuestas que funcionan</h2>
+      <p class="lead">
+        Abre tu conversación en <code>chatgpt.com</code>, <code>claude.ai</code> o <code>gemini.google.com</code> y pulsa <code>Alt + Shift + D</code> para abrir ThreadDock en el panel lateral de Chrome. El índice en vivo mapea cada pregunta y cada subtítulo (<code>H1–H4</code>) para saltar al instante. Haz clic en la estrella <strong>★</strong> de los turnos que contienen tu arquitectura final, consulta SQL o resumen validado.
+      </p>
+
+      <h2>Paso 2 — Descarga en Obsidian Markdown (.md) o PDF listo para compartir</h2>
+      <p class="lead">
+        En la pestaña <strong>Export</strong>, activa <strong>Starred turns only</strong> si quieres omitir los intentos descartados, y elige <strong>Download .MD</strong> (para soltar directo en tu bóveda de Obsidian) o <strong>Export PDF</strong> (diseño limpio de lectura sin barras laterales ni botones del chat):
+      </p>
+      <pre><code>---
+title: "Arquitectura Multi-Tenant en PostgreSQL"
+source: "https://claude.ai/chat/..."
+platform: "claude"
+exported_at: "2026-12-11"
+tags:
+  - ai-thread
+  - claude
+---
+
+## Turno #6 — Aislamiento por Row-Level Security
+
+Usa `SET LOCAL` dentro de una transacción explícita para reiniciar el contexto del tenant al cerrar:
+
+```sql
+BEGIN;
+SET LOCAL app.current_tenant = 'cliente_42';
+SELECT id, total_cop FROM facturas WHERE estado = 'pendiente';
+COMMIT;
+```</code></pre>
+      <p class="lead">
+        <strong>Límite técnico honesto:</strong> ThreadDock lee el DOM visible en tu pestaña activa (incluidas conversaciones cargadas en pantalla) y no accede a APIs ocultas ni sincroniza entre dispositivos automáticamente; si quieres respaldo portátil, exporta tus carpetas o notas <code>.md</code> localmente.
+      </p>
+    </section>
+
+    <section class="panel">
+      <h2>Paso extra recomendado — Protege NIT, RFC, RUT, correos y claves antes de enviar el prompt</h2>
+      <div class="cross-sell">
+        <div class="sell-box featured">
+          <span class="sell-tag">Privacidad antes de consultar · PromptMask Pro ($9)</span>
+          <h3>Enmascara datos reales antes de pegarlos en ChatGPT o Claude</h3>
+          <p>Si trabajas con contratos de clientes, cédulas, NIT/RFC/RUT, archivos <code>.env</code> o extractos bancarios, usa <strong>PromptMask</strong> en tu navegador para reemplazarlos localmente por etiquetas reversibles (<code>[EMAIL_1]</code>, <code>[TAX_ID_1]</code>) y restaurar los valores originales al recibir la respuesta.</p>
+          <div class="cta-row">
+            <a class="btn btn-primary" href="https://juanwar89.github.io/promptmask/" target="_blank" rel="noopener noreferrer">Usar PromptMask Gratis</a>
+            <a class="btn" href="https://ko-fi.com/s/d44c0c0ca7" target="_blank" rel="noopener noreferrer">Activar PromptMask Pro ($9)</a>
+          </div>
+        </div>
+
+        <div class="sell-box">
+          <span class="sell-tag">Para facturas PDF · Invoice2Sheet Local</span>
+          <h3>Extrae facturas PDF a Excel CSV sin subir archivos</h3>
+          <p>¿Necesitas pasar facturas en PDF (Colombia COP/NIT, México RFC/MXN, Chile RUT, USD o EUR) a una hoja de cálculo sin subir documentos contables a servidores externos?</p>
+          <div class="cta-row">
+            <a class="btn" href="https://juanwar89.github.io/invoice2sheet-local/" target="_blank" rel="noopener noreferrer">Abrir Invoice2Sheet Local</a>
+            <a class="btn" href="https://ko-fi.com/s/c49de87fb8" target="_blank" rel="noopener noreferrer">Licencia Pro ($9)</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <div>Creado por <a href="https://juanwar89.github.io/">Juan Camilo Arias (@Juanwar89)</a> · Código abierto MIT</div>
+      <div>
+        <a href="./">Inicio ThreadDock</a> ·
+        <a href="./export-chatgpt-claude-gemini-to-obsidian.html">English Guide</a> ·
+        <a href="https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag" target="_blank" rel="noopener noreferrer">Chrome Web Store</a> ·
+        <a href="https://github.com/Juanwar89/threaddock" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <script data-goatcounter="https://juanwar89.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>
