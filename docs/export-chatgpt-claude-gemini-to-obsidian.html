@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="google-site-verification" content="79R-HK0JteV3Uq7Zjup6ZbTaFUmhCIuaeZkP0Yfn9No">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://gc.zgo.at; style-src 'self'; img-src 'self' https://juanwar89.goatcounter.com data:; connect-src 'self' https://juanwar89.goatcounter.com; object-src 'none'; base-uri 'self';">
+  <title>How to Export ChatGPT, Claude &amp; Gemini Chats to Obsidian Markdown (With YAML, Code &amp; LaTeX)</title>
+  <meta name="description" content="Step-by-step workflow to export full threads or starred answers from ChatGPT, Claude, and Google Gemini into clean Obsidian Markdown with YAML frontmatter, GFM tables, and LaTeX preserved locally.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://juanwar89.github.io/threaddock/export-chatgpt-claude-gemini-to-obsidian.html">
+  <link rel="icon" type="image/png" href="assets/icon128.png">
+  <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="./">
+        <img src="assets/icon128.png" alt="ThreadDock icon" width="28" height="28">
+        <span>ThreadDock</span>
+        <span class="pill">Obsidian &amp; PKM Guide</span>
+      </a>
+      <nav class="nav" aria-label="Primary navigation">
+        <a href="./">Overview</a>
+        <a href="https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag" target="_blank" rel="noopener noreferrer">Install on Chrome</a>
+        <a href="https://github.com/Juanwar89/threaddock" target="_blank" rel="noopener noreferrer">★ GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="hero">
+      <span class="kicker">Local-First Knowledge Management · Zero Cloud Accounts</span>
+      <h1>How to export ChatGPT, Claude, and Gemini conversations to clean Obsidian Markdown</h1>
+      <p class="lead">
+        Copy-pasting a 40-turn research or coding thread into an Obsidian vault usually mangles GFM tables, strips fenced code language tags, breaks LaTeX equations, and drags along 30 dead-end prompts you never wanted to archive. Here is how to export clean, structured <code>.md</code> notes in one click directly from Chrome's Side Panel.
+      </p>
+
+      <div class="cta-row">
+        <a class="btn btn-primary" href="https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag" target="_blank" rel="noopener noreferrer">1. Install ThreadDock Free (Chrome Web Store)</a>
+        <a class="btn" href="./">See Live Side Panel Demo</a>
+      </div>
+    </article>
+
+    <section class="panel">
+      <h2>Step 1 — Bookmark Only the Verified Turns (Skip the Noise)</h2>
+      <p class="lead">
+        Open any conversation on <code>chatgpt.com</code>, <code>claude.ai</code>, or <code>gemini.google.com</code> and press <code>Alt + Shift + D</code> to open ThreadDock in Chrome's native Side Panel. Click the <strong>★</strong> icon next to the exact turns that contain your final architecture, SQL query, or research synthesis.
+      </p>
+
+      <h2>Step 2 — Export Clean Obsidian Markdown With YAML Frontmatter</h2>
+      <p class="lead">
+        Switch to the <strong>Export</strong> tab, toggle <strong>Starred turns only</strong> (or keep the full thread), and click <strong>Download .MD</strong>. ThreadDock generates standard Markdown ready to drop straight into your Obsidian vault:
+      </p>
+      <pre><code>---
+title: "PostgreSQL Multi-Tenant Row-Level Security"
+source: "https://claude.ai/chat/..."
+platform: "claude"
+exported_at: "2026-12-10"
+tags:
+  - ai-thread
+  - claude
+---
+
+## Turn #6 — PgBouncer Transaction Pooling
+
+Use `SET LOCAL` inside an explicit transaction block so tenant isolation resets automatically:
+
+```sql
+BEGIN;
+SET LOCAL app.current_tenant = 'tenant_42';
+SELECT id, total FROM invoices WHERE status = 'overdue';
+COMMIT;
+```</code></pre>
+    </section>
+
+    <section class="panel">
+      <h2>Bonus — Anonymize Client Names &amp; Keys Before Prompting</h2>
+      <p class="lead">
+        Working with confidential contracts, client emails, or <code>.env</code> secrets? Scrub them locally in your browser before pasting into ChatGPT or Claude using <a href="https://juanwar89.github.io/promptmask/">PromptMask</a> (free in browser, or <a href="https://ko-fi.com/s/d44c0c0ca7">unlock unlimited client names &amp; compliance logs for $9</a>).
+      </p>
+    </section>
+
+    <footer class="footer">
+      <div>Built by <a href="https://juanwar89.github.io/">Juan Camilo Arias (@Juanwar89)</a></div>
+      <div>
+        <a href="./">ThreadDock Home</a> ·
+        <a href="https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag" target="_blank" rel="noopener noreferrer">Chrome Web Store</a> ·
+        <a href="https://github.com/Juanwar89/threaddock" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </div>
+    </footer>
+  </main>
+
+  <script data-goatcounter="https://juanwar89.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+</body>
+</html>

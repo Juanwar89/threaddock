@@ -1,29 +1,51 @@
-# ThreadDock — AI Chat Folders, TOC & Export
+# ThreadDock — Live TOC, Unified Folders & Obsidian Export for ChatGPT, Claude & Gemini
 
-Navigate long **ChatGPT**, **Gemini**, and **Claude** conversations effortlessly from Chrome's native **Side Panel** — without injecting clutter into native AI sidebars.
+[![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install%20Free-0b57d0?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag)
+[![Cloud QA](https://github.com/Juanwar89/threaddock/actions/workflows/cloud_workers.yml/badge.svg)](https://github.com/Juanwar89/threaddock/actions/workflows/cloud_workers.yml)
+[![Website](https://img.shields.io/badge/Website-Live%20Overview-15803d)](https://juanwar89.github.io/threaddock/)
 
-## Features
-- **Live Table of Contents (Outline):** Automatically maps every prompt turn (`#1`, `#2`, ...) and nested assistant headings (`h1`–`h4`) with 1-click smooth jump, scroll highlight, live search, star bookmarking, and code-turn filtering.
-- **100% Local Folders & Notes:** Organize conversations across ChatGPT, Gemini, and Claude into custom color-coded folders with quick notes and instant search — accessible from any browser tab, with JSON Backup & Restore.
-- **Clean Markdown & PDF Export:** Convert full threads or starred turns only into Obsidian/Notion-ready Markdown (with YAML frontmatter, GFM tables, fenced code blocks, and LaTeX preservation), download `.md`, or open a clean print-to-PDF layout.
-- **Bilingual UI:** Switch cleanly between English (`EN`) and Spanish (`ES`) in 1 click.
-- **Keyboard Shortcut:** Press `Alt + Shift + D` to toggle the Side Panel instantly.
+**Stop losing verified answers inside 60-turn AI threads — and stop syncing your private ChatGPT, Claude, and Gemini history to third-party cloud databases.**
 
-## Supported Platforms
-- `https://chatgpt.com/*` & `https://chat.openai.com/*`
-- `https://gemini.google.com/*`
-- `https://claude.ai/*`
+**ThreadDock** lives inside Chrome's native **Side Panel** (`Alt + Shift + D`): jump to any prompt turn (`#1`–`#50+`) or assistant heading (`H1`–`H4`) in 1 click, group **ChatGPT + Claude + Google Gemini** threads together into color-coded local folders, bookmark (`★`) only the answers that worked, and export straight to **Obsidian / Notion Markdown** (YAML frontmatter + fenced code + GFM tables + LaTeX) or clean PDF.
 
-## Privacy First
-- **Zero servers, zero API keys, zero tracking.** All folders, starred turns, and exports run locally inside Chrome via `chrome.storage.local`. Read [PRIVACY.md](PRIVACY.md).
+- **1-Click Install (Approved on Chrome Web Store):** https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag
+- **Website & Obsidian Export Guide:** https://juanwar89.github.io/threaddock/
 
-## Load Unpacked Locally
-1. Open `chrome://extensions` in Chrome.
-2. Enable **Developer mode** (top right).
-3. Click **Load unpacked** and select the `threaddock/extension` folder.
+![ThreadDock 4-Stage Side Panel Demo](store_assets/demo_threaddock_live.gif)
 
-## Offline Sandbox Verification
-Open `threaddock/sandbox/index.html` in Chrome to verify the production DOM adapters and Markdown exporter against simulated ChatGPT, Gemini, and Claude threads.
+---
 
-## Support
-If ThreadDock saves you time, you can support future updates on [Ko-fi](https://ko-fi.com/juanwar89).
+## Why ThreadDock Instead of Typical "AI Folder" Extensions?
+
+| Feature | Default AI Sidebars | Typical Cloud Extensions | **ThreadDock (MV3 Side Panel)** |
+| :--- | :--- | :--- | :--- |
+| **Data storage** | Locked per vendor | Synced to external 3rd-party DBs | **100% local (`chrome.storage.local`)** |
+| **Cross-AI folders** | Separate silos | Usually ChatGPT-only | **ChatGPT + Claude + Gemini in one folder** |
+| **Long-thread navigation** | Endless manual scroll | Fragile injected DOM buttons | **Live TOC + code filter + smooth jump** |
+| **Obsidian / PKM export** | Raw copy-paste | Often behind monthly paywalls | **Free YAML + LaTeX + ★ Starred-only `.md` & PDF** |
+
+---
+
+## Core Capabilities
+- **Live Table of Contents (Outline):** Maps every prompt turn and nested assistant heading (`h1`–`h4`) with 1-click smooth jump, active scroll tracking, live search, star bookmarking, and code-turn filtering.
+- **Unified Local Folders & Notes:** Organize conversations across `chatgpt.com`, `claude.ai`, and `gemini.google.com` into color-coded project folders with quick notes and 1-click JSON Backup & Restore.
+- **Obsidian-Ready Markdown & Clean PDF Export:** Export full conversations or **★ Starred turns only** with clean YAML frontmatter, GFM tables, language-tagged code blocks, and LaTeX math preserved.
+- **Bilingual EN / ES Interface:** Instant toggle between English and Spanish.
+
+---
+
+## Privacy Architecture
+- **Zero servers, zero accounts, zero telemetry.** All folders, starred turns, and exports run strictly inside your browser. Read [PRIVACY.md](PRIVACY.md).
+
+## Developer Installation & Verification
+```bash
+python -m unittest discover -s tests -v
+```
+To load from source: open `chrome://extensions` → enable **Developer mode** → **Load unpacked** → select `extension/`.
+
+---
+
+## Companion Local-First AI Tools by @Juanwar89
+- **[PromptMask](https://juanwar89.github.io/promptmask/):** Scrub client names, contracts, Tax IDs, and `.env` secrets locally before pasting into ChatGPT/Claude — restore in 1 click ([Pro License Key $9](https://ko-fi.com/s/d44c0c0ca7)).
+- **[TabLens MCP](https://juanwar89.github.io/tablens-mcp/):** Share already-logged-in Chrome tabs with Claude Code, Cursor, or Antigravity (-96.7% tokens + 287 MB/s C++20 secret redaction · [Team Policy Pack $19](https://ko-fi.com/s/5e84bf0a22)).
+- **[Custom Chrome MV3 & MCP Engineering](https://juanwar89.github.io/#contact):** Fixed-scope builds for teams in 72h.
