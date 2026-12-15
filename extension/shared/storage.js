@@ -246,6 +246,7 @@
         includeFrontmatter: true,
         includeUser: true,
         includeAssistant: true,
+        includeAttribution: true,
         onlyStarred: false
       }
     };

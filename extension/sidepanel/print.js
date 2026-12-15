@@ -116,6 +116,20 @@
       root.appendChild(section);
     });
 
+    if (payload.includeAttribution !== false) {
+      const footer = el("footer", "doc-footer");
+      footer.appendChild(
+        el("span", "", Common.t(lang, "printFooterCredit") + " · ")
+      );
+      const tdLink = document.createElement("a");
+      tdLink.href = "https://juanwar89.github.io/threaddock/";
+      tdLink.target = "_blank";
+      tdLink.rel = "noopener noreferrer";
+      tdLink.textContent = "juanwar89.github.io/threaddock";
+      footer.appendChild(tdLink);
+      root.appendChild(footer);
+    }
+
     setTimeout(() => {
       window.print();
     }, 280);

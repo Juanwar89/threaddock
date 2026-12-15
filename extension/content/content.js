@@ -1264,6 +1264,8 @@
             !message.options || message.options.includeUser !== false,
           includeAssistant:
             !message.options || message.options.includeAssistant !== false,
+          includeAttribution:
+            !message.options || message.options.includeAttribution !== false,
           onlyStarred: Boolean(message.options && message.options.onlyStarred),
           starredKeys: message.starredKeys || [],
           labels: message.labels

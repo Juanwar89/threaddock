@@ -408,6 +408,19 @@ class ThreadDockIntegrityTestCase(unittest.TestCase):
             self.assertEqual(bit_depth, 8, f"Expected 8-bit depth on {filename}")
             self.assertEqual(color_type, 2, f"Expected opaque 24-bit RGB (color_type=2) on {filename}")
 
+    def test_export_attribution_opt_out_wiring(self) -> None:
+        md_js = (EXT_DIR / "content" / "markdown.js").read_text(encoding="utf-8")
+        panel_html = (EXT_DIR / "sidepanel" / "sidepanel.html").read_text(encoding="utf-8")
+        common_js = (EXT_DIR / "shared" / "common.js").read_text(encoding="utf-8")
+        print_js = (EXT_DIR / "sidepanel" / "print.js").read_text(encoding="utf-8")
+
+        self.assertIn("includeAttribution", md_js)
+        self.assertIn("https://juanwar89.github.io/threaddock/", md_js)
+        self.assertIn('id="optAttribution"', panel_html)
+        self.assertIn("optAttribution:", common_js)
+        self.assertIn("printFooterCredit:", common_js)
+        self.assertIn("includeAttribution", print_js)
+
 
 if __name__ == "__main__":
     unittest.main()

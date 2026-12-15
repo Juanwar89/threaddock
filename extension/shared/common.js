@@ -123,6 +123,7 @@
       optFrontmatter: "Include YAML frontmatter (Obsidian)",
       optUser: "Include user prompts",
       optAssistant: "Include assistant replies",
+      optAttribution: "Include subtle ThreadDock attribution link",
       previewLabel: "Markdown Preview",
       copyMarkdownBtn: "Copy Markdown",
       downloadMdBtn: "Download .md",
@@ -137,6 +138,7 @@
       platformLabel: "Platform",
       exportedAtLabel: "Exported",
       footerPrivacy: "100% local · Zero servers",
+      printFooterCredit: "Exported locally with ThreadDock",
       kofiSupport: "Support"
     },
     es: {
@@ -224,6 +226,7 @@
       optFrontmatter: "Incluir frontmatter YAML (Obsidian)",
       optUser: "Incluir prompts del usuario",
       optAssistant: "Incluir respuestas de la IA",
+      optAttribution: "Incluir firma discreta de ThreadDock",
       previewLabel: "Vista previa Markdown",
       copyMarkdownBtn: "Copiar Markdown",
       downloadMdBtn: "Descargar .md",
@@ -238,6 +241,7 @@
       platformLabel: "Plataforma",
       exportedAtLabel: "Exportado",
       footerPrivacy: "100% local · Cero servidores",
+      printFooterCredit: "Exportado localmente con ThreadDock",
       kofiSupport: "Apoyar"
     }
   };

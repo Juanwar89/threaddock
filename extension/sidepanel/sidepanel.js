@@ -197,6 +197,7 @@
     byId("optFrontmatterLabel").textContent = tr("optFrontmatter");
     byId("optUserLabel").textContent = tr("optUser");
     byId("optAssistantLabel").textContent = tr("optAssistant");
+    byId("optAttributionLabel").textContent = tr("optAttribution");
     byId("previewLabel").textContent = tr("previewLabel");
     byId("copyMarkdownBtn").textContent = tr("copyMarkdownBtn");
     byId("downloadMdBtn").textContent = tr("downloadMdBtn");
@@ -1034,6 +1035,7 @@
     byId("optFrontmatter").checked = opts.includeFrontmatter !== false;
     byId("optUser").checked = opts.includeUser !== false;
     byId("optAssistant").checked = opts.includeAssistant !== false;
+    byId("optAttribution").checked = opts.includeAttribution !== false;
   }
 
   async function refreshExportPreview() {
@@ -1346,7 +1348,8 @@
     [
       ["optFrontmatter", "includeFrontmatter"],
       ["optUser", "includeUser"],
-      ["optAssistant", "includeAssistant"]
+      ["optAssistant", "includeAssistant"],
+      ["optAttribution", "includeAttribution"]
     ].forEach(([domId, optKey]) => {
       byId(domId).addEventListener("change", async (e) => {
         const patch = {};
@@ -1406,6 +1409,7 @@
         exportedAt: new Date().toISOString(),
         includeUser: opts.includeUser !== false,
         includeAssistant: opts.includeAssistant !== false,
+        includeAttribution: opts.includeAttribution !== false,
         turns: turns
       });
 

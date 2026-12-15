@@ -401,6 +401,7 @@
     const includeFrontmatter = opts.includeFrontmatter !== false;
     const includeUser = opts.includeUser !== false;
     const includeAssistant = opts.includeAssistant !== false;
+    const includeAttribution = opts.includeAttribution !== false;
     const onlyStarred = Boolean(opts.onlyStarred);
     const starredSet = new Set(Array.isArray(opts.starredKeys) ? opts.starredKeys : []);
 
@@ -418,17 +419,19 @@
     if (includeFrontmatter) {
       const exportedIso = new Date().toISOString();
       const platformLabel = threadData.platformLabel || threadData.platform || "AI";
-      sections.push(
-        [
-          "---",
-          'title: "' + escapeYaml(threadData.title) + '"',
-          'platform: "' + escapeYaml(platformLabel) + '"',
-          'source: "' + escapeYaml(threadData.url) + '"',
-          'exported: "' + exportedIso + '"',
-          "turns: " + selectedTurns.length,
-          "---"
-        ].join("\n")
-      );
+      const fmLines = [
+        "---",
+        'title: "' + escapeYaml(threadData.title) + '"',
+        'platform: "' + escapeYaml(platformLabel) + '"',
+        'source: "' + escapeYaml(threadData.url) + '"',
+        'exported: "' + exportedIso + '"',
+        "turns: " + selectedTurns.length
+      ];
+      if (includeAttribution) {
+        fmLines.push('exported_by: "ThreadDock (https://juanwar89.github.io/threaddock/)"');
+      }
+      fmLines.push("---");
+      sections.push(fmLines.join("\n"));
     }
 
     sections.push("# " + (threadData.title || "AI Conversation"));
@@ -441,7 +444,14 @@
       })
     );
 
-    return sections.join("\n\n") + "\n\n" + turnBlocks.join("\n\n---\n\n") + "\n";
+    const body = sections.join("\n\n") + "\n\n" + turnBlocks.join("\n\n---\n\n");
+    if (includeAttribution) {
+      return (
+        body +
+        "\n\n---\n\n*Exported locally with [ThreadDock](https://juanwar89.github.io/threaddock/) — 100% offline AI chat organizer & Obsidian exporter.*\n"
+      );
+    }
+    return body + "\n";
   }
 
   global.ThreadDockMarkdown = {

@@ -241,6 +241,20 @@ body {
   padding: 40px 16px;
 }
 
+.doc-footer {
+  margin-top: 24px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  font-size: 11px;
+  color: var(--muted);
+  text-align: right;
+}
+
+.doc-footer a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
 @media print {
   body {
     background: #ffffff;
