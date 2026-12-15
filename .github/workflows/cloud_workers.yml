@@ -7,6 +7,8 @@ on:
     branches: [main]
   issues:
     types: [opened]
+  schedule:
+    - cron: "35 13 * * *"
 
 permissions:
   contents: read
@@ -28,6 +30,26 @@ jobs:
 
       - name: Run ThreadDock integrity and DOM E2E tests
         run: python -m unittest discover -s tests -v
+
+  uptime-watchdog:
+    if: github.event_name == 'schedule'
+    name: Daily Live Docs & llms.txt Uptime Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Verify GitHub Pages and llms.txt return HTTP 200
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          STATUS_MAIN=$(curl -s -o /dev/null -w "%{http_code}" https://juanwar89.github.io/threaddock/)
+          STATUS_LLMS=$(curl -s -o /dev/null -w "%{http_code}" https://juanwar89.github.io/threaddock/llms.txt)
+          echo "Main HTTP: $STATUS_MAIN | llms.txt HTTP: $STATUS_LLMS"
+          if [ "$STATUS_MAIN" != "200" ] || [ "$STATUS_LLMS" != "200" ]; then
+            gh issue create --repo "$REPO" \
+              --title "[Uptime Alert] ThreadDock Pages returned non-200 ($STATUS_MAIN / $STATUS_LLMS)" \
+              --body "Automated daily check detected non-200 HTTP response on live docs or /llms.txt."
+            exit 1
+          fi
 
   support-triage:
     if: >-
