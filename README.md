@@ -2,6 +2,7 @@
 
 [![Chrome Web Store](https://img.shields.io/badge/Chrome%20Web%20Store-Install%20Free-0b57d0?logo=googlechrome&logoColor=white)](https://chromewebstore.google.com/detail/ijadecjdcmebdbnaibehngkkmonmhfag)
 [![Cloud QA](https://github.com/Juanwar89/threaddock/actions/workflows/cloud_workers.yml/badge.svg)](https://github.com/Juanwar89/threaddock/actions/workflows/cloud_workers.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Website](https://img.shields.io/badge/Website-Live%20Overview-15803d)](https://juanwar89.github.io/threaddock/)
 
 **Stop losing verified answers inside 60-turn AI threads — and stop syncing your private ChatGPT, Claude, and Gemini history to third-party cloud databases.**
@@ -31,6 +32,37 @@
 - **Unified Local Folders & Notes:** Organize conversations across `chatgpt.com`, `claude.ai`, and `gemini.google.com` into color-coded project folders with quick notes and 1-click JSON Backup & Restore.
 - **Obsidian-Ready Markdown & Clean PDF Export:** Export full conversations or **★ Starred turns only** with clean YAML frontmatter, GFM tables, language-tagged code blocks, and LaTeX math preserved.
 - **Bilingual EN / ES Interface:** Instant toggle between English and Spanish.
+
+---
+
+## Sample Obsidian Markdown Output (`.md`)
+
+Drop exported `.md` files directly into any folder inside your Obsidian vault (`Vault/AI-Notes/`):
+
+````markdown
+---
+title: "PostgreSQL Multi-Tenant Row-Level Security"
+source: "https://claude.ai/chat/..."
+platform: "claude"
+exported_at: "2026-12-18"
+tags:
+  - ai-thread
+  - claude
+---
+
+## Turn #6 — PgBouncer Transaction Pooling
+
+Expected latency bound:
+
+$$\Delta t \le \frac{Q}{R}$$
+
+```sql
+BEGIN;
+SET LOCAL app.current_tenant = 'tenant_42';
+SELECT id, total FROM invoices WHERE status = 'overdue';
+COMMIT;
+```
+````
 
 ---
 
